@@ -1,4 +1,4 @@
-const db=require('../../db');
+const db = require('../../db');
 
 const AddProduct = async (req, res) => {
     const { Category_Id, Product_Name } = req.body;
@@ -9,7 +9,7 @@ const AddProduct = async (req, res) => {
         const [result] = await db.promise().query(sql, [Category_Id, Product_Name]);
         return res.status(201).json({ message: "Product added successfully", Product_Id: result.insertId });
     } catch (err) {
-          if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ message: ` This product already exists in product list` });
+        if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ message: ` This product already exists in product list` });
         return res.status(500).json({ message: "Internal server error", error: err.message });
     }
 };
@@ -17,8 +17,8 @@ const AddProduct = async (req, res) => {
 const GetProducts = async (req, res) => {
     try {
         const sql = `
-            SELECT p.Product_Id, p.Product_Name,c.Category_Name 
-            FROM Products p
+           SELECT p.Product_Id, p.Category_Id, p.Product_Name, c.Category_Name 
+FROM Products p
             INNER JOIN Category c ON p.Category_Id = c.Category_Id
             ORDER BY c.Category_Name, p.Product_Name
         `;
@@ -59,4 +59,4 @@ const DeleteProduct = async (req, res) => {
     }
 };
 
-module.exports={AddProduct,GetProducts,UpdateProduct,DeleteProduct};
+module.exports = { AddProduct, GetProducts, UpdateProduct, DeleteProduct };

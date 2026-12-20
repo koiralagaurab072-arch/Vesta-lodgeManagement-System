@@ -34,9 +34,14 @@ const PostGuestExpenses = async (req, res) => {
 
 const GetAllGuestExpenses = async (req, res) => {
     try {
+        const { bookingId } = req.query;
+        const params = [];
+        const whereClause = bookingId ? 'WHERE ge.Booking_Id = ?' : '';
+        if (bookingId) params.push(bookingId);
         const sql = `
             SELECT 
                 ge.Expenses_Id,
+                ge.Booking_Id,
                 g.Full_Name,
                 r.Room_NO,
                 ge.ExpensesType,
@@ -48,9 +53,10 @@ const GetAllGuestExpenses = async (req, res) => {
             INNER JOIN ActiveBooking ab ON ge.Booking_id = ab.Booking_Id
             INNER JOIN Guest g ON ab.Guest_Id = g.Guest_Id
             INNER JOIN Room r ON ab.Room_Id = r.Room_Id
+            ${whereClause}
         `;
         
-        const [allExpenses] = await db.promise().query(sql);
+        const [allExpenses] = await db.promise().query(sql, params);
         
         if (allExpenses.length === 0) {
             return res.status(404).json({

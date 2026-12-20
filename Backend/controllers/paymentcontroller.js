@@ -35,8 +35,13 @@ const postPayment = async (req, res) => {
 
 const GetAllPayment = async (req, res) => {
     try {
+        const { bookingId } = req.query;
+        const params = [];
+        const whereClause = bookingId ? 'WHERE Gp.Booking_Id = ?' : '';
+        if (bookingId) params.push(bookingId);
         const sql = `SELECT 
-               Gp.Payment_Id, 
+               Gp.Payment_Id,
+               Gp.Booking_Id,
                 g.Full_Name, 
                 r.Room_NO,
                 Gp.Amount,
@@ -46,8 +51,9 @@ const GetAllPayment = async (req, res) => {
             INNER JOIN ActiveBooking ab ON Gp.Booking_Id = ab.Booking_Id
             INNER JOIN Guest g ON ab.Guest_Id = g.Guest_Id
             INNER JOIN Room r ON ab.Room_Id=r.Room_Id
-    `
-        const [GetAllPayment] = await db.promise().query(sql);
+            ${whereClause}
+    `;
+        const [GetAllPayment] = await db.promise().query(sql, params);
         if (GetAllPayment.length === 0) {
             return res.status(404).json ({
                 message: "No payments found",

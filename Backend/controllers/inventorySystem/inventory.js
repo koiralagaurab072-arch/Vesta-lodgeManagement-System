@@ -1,4 +1,4 @@
-const db=require('../../db');
+const db = require('../../db');
 
 const AddInventory = async (req, res) => {
     const { Product_Id, Batch_No, Quantity, Price, Expiry_Date } = req.body;
@@ -18,12 +18,12 @@ const AddInventory = async (req, res) => {
 const GetInventory = async (req, res) => {
     try {
         const sql = `
-            SELECT 
-                i.Inventory_Id, i.Batch_No, i.Quantity, i.Price, 
-                i.Entry_Date, i.Expiry_Date, 
-                 p.Product_Name, 
-                c.Category_Name
-            FROM Inventory i
+        SELECT 
+    i.Inventory_Id, i.Product_Id, i.Batch_No, i.Quantity, i.Price, 
+    i.Entry_Date, i.Expiry_Date, 
+    p.Product_Name, 
+    c.Category_Name
+FROM Inventory i
             INNER JOIN Products p ON i.Product_Id = p.Product_Id
             INNER JOIN Category c ON p.Category_Id = c.Category_Id
             ORDER BY i.Expiry_Date ASC
@@ -38,7 +38,7 @@ const GetInventory = async (req, res) => {
 const UpdateInventory = async (req, res) => {
     const { id } = req.params;
     const { Product_Id, Batch_No, Quantity, Price, Expiry_Date } = req.body;
-    
+
     try {
         const sql = `
             UPDATE Inventory 
@@ -93,10 +93,10 @@ const DeductInventory = async (req, res) => {
         }
 
         let remainingToDeduct = Deduct_Quantity;
-        
+
         for (let i = 0; i < batches.length; i++) {
             let batch = batches[i];
-            if (remainingToDeduct === 0) break; 
+            if (remainingToDeduct === 0) break;
 
             let quantityTakenFromThisBatch = 0;
 
@@ -130,7 +130,7 @@ const DeductInventory = async (req, res) => {
 
 const GetDeductionHistory = async (req, res) => {
     try {
-  
+
         const sql = `
             SELECT 
                 u.Usage_Id,
@@ -143,15 +143,15 @@ const GetDeductionHistory = async (req, res) => {
             INNER JOIN Category c ON p.Category_Id = c.Category_Id
             ORDER BY u.Usage_Date DESC
         `;
-        
+
         const [history] = await db.promise().query(sql);
 
-        if(history.length === 0){
-            return res.status(200).json({message:"NO items from inventory has been used"})
+        if (history.length === 0) {
+            return res.status(200).json({ message: "NO items from inventory has been used" })
         }
-        
+
         return res.status(200).json(history);
-        
+
     } catch (err) {
         console.error("Get Deduction History Error:", err.message);
         return res.status(500).json({ message: "Internal server error", error: err.message });
@@ -163,4 +163,4 @@ const GetDeductionHistory = async (req, res) => {
 
 
 
-module.exports={AddInventory,GetInventory,UpdateInventory,DeleteInventory,DeductInventory,GetDeductionHistory};
+module.exports = { AddInventory, GetInventory, UpdateInventory, DeleteInventory, DeductInventory, GetDeductionHistory };

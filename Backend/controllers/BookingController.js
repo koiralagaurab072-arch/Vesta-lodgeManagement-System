@@ -67,18 +67,27 @@ const PostActiveBooking = async (req, res) => {
 
 const GetActiveBookings = async (req, res) => {
     try {
-        const sql = `
-            SELECT 
-                ab.Booking_Id, 
-                g.Full_Name, 
-                r.Room_NO,
-                g.ContactNo, 
-                ab.CheckInDate
-            FROM activebooking ab
-            INNER JOIN Guest g ON ab.Guest_Id = g.Guest_Id
-            INNER JOIN Room r ON ab.Room_Id = r.Room_Id
-            ORDER BY ab.CheckInDate DESC
-        `;
+         const sql = `
+    SELECT 
+        ab.Booking_Id,
+        ab.Guest_Id,
+        ab.Room_Id,
+        g.Full_Name,
+        g.ContactNo,
+        g.Address,
+        g.Identity_NO,
+        g.IdType,
+        r.Room_NO,
+        r.Room_Type,
+        r.Room_Price,
+        ab.CheckInDate,
+        COALESCE((SELECT SUM(ge.Sub_total) FROM GuestExpenses ge WHERE ge.Booking_Id = ab.Booking_Id), 0) AS Total_Expense,
+        COALESCE((SELECT SUM(gp.Amount) FROM GuestPayment gp WHERE gp.Booking_Id = ab.Booking_Id), 0) AS Total_Paid
+    FROM activebooking ab
+    INNER JOIN Guest g ON ab.Guest_Id = g.Guest_Id
+    INNER JOIN Room r ON ab.Room_Id = r.Room_Id
+    ORDER BY ab.CheckInDate DESC
+`;
         const [bookings] = await db.promise().query(sql);
         if (bookings.length === 0) {
             return res.status(404).json({
