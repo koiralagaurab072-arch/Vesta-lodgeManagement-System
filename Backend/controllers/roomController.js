@@ -15,9 +15,8 @@ const CreateRoom = async (req, res) => {
             data.Room_NO,
             data.Room_Price,
             data.Room_Type,
-            data.Room_Status || 'Available'
         ];
-        const sql = `INSERT INTO Room (Room_NO, Room_Price, Room_Type, Room_Status) VALUES (?,?,?,?)`;
+        const sql = `INSERT INTO Room (Room_NO, Room_Price, Room_Type) VALUES (?,?,?)`;
         const [result] = await db.promise().query(sql, values);
         console.log(`RoomNO ${data.Room_NO} inserted into RoomTable`);
         return res.status(201).json({
