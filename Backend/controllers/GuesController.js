@@ -10,9 +10,9 @@ const PostGuestInfo = async (req, res) => {
             });
         }
         if (ContactNo.length < 10) {
-            console.log('invalid contact no');
+            
             return res.status(422).json({
-                message: "invalid phone number",
+                message: "invalid phone number Length of number should be 10",
                 Guest: null
             })
         }
@@ -26,7 +26,7 @@ const PostGuestInfo = async (req, res) => {
         console.log(`GuestInfo inserted into GuestTable`);
         return res.status(201).json({
             message: ` ${Full_Name} registered successfully`,
-            Guest: result
+            Guest: result.insertId
         });
     } catch (err) {
         console.error("Database or Server Error", err.message);

@@ -15,13 +15,32 @@ const postPayment = async (req, res) => {
             return [Booking_id, payment.Amount, payment.Paymentmethod];
         });
 
+        const [expenses] = await db.promise().query(`SELECT * FROM GuestExpenses WHERE Booking_Id = ?`, [Booking_id]);
+        const totalExpense = expenses.reduce((sum, exp) => sum + Number(exp.Sub_total) || 0, 0);
+
+        const [previousPayment] = await db.promise().query(`select * from GuestPayment where Booking_Id=?`, [Booking_id]);
+        const previousPaymentAmount = previousPayment.reduce((sum, prevPay) => sum + Number(prevPay.Amount), 0)
+
+        const paymentAmt = payments.reduce((sum, payment) => sum + Number(payment.Amount), 0)
+
+        const totalPay = previousPaymentAmount + paymentAmt;
+
+
+
+        if (paymentAmt > totalExpense || totalPay>totalExpense) {
+            return res.status(500).json({ message: 'payment amount can not be more then expensess' })
+        }
+
+
+
         const sql = `INSERT INTO GuestPayment (Booking_id, Amount, Paymentmethod) VALUES ?`;
 
-        const [payment] =await db.promise().query(sql, [values]);
+        const [payment] = await db.promise().query(sql, [values]);
+
 
         return res.status(200).json({
             message: 'Payments added successfully',
-            payment:payment.insertId
+            payment: payment.insertId
         });
 
     } catch (err) {
@@ -32,6 +51,7 @@ const postPayment = async (req, res) => {
         });
     }
 }
+
 
 const GetAllPayment = async (req, res) => {
     try {
@@ -55,7 +75,7 @@ const GetAllPayment = async (req, res) => {
     `;
         const [GetAllPayment] = await db.promise().query(sql, params);
         if (GetAllPayment.length === 0) {
-            return res.status(404).json ({
+            return res.status(404).json({
                 message: "No payments found",
                 GetAllPayment: null
             })
@@ -74,4 +94,4 @@ const GetAllPayment = async (req, res) => {
     }
 }
 
-module.exports={postPayment,GetAllPayment};
+module.exports = { postPayment, GetAllPayment };

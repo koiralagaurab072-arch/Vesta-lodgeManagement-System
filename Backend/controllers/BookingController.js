@@ -46,7 +46,7 @@ const PostActiveBooking = async (req, res) => {
         });
 
     } catch (err) {
-        if (conn) {
+        if (!conn) {
             try {
                 await conn.rollback();
             } catch (rollbackError) {

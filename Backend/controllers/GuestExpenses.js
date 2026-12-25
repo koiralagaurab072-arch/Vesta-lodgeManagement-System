@@ -2,6 +2,10 @@ const db = require("../db");
 const PostGuestExpenses = async (req, res) => {
     try {
         const { Booking_id, Expenses } = req.body;
+
+        if(!Expenses){
+            return res.status(400).json({messsage:'please enter expenses title '})
+        }
         
         const Values = Expenses.map((expenses) => {
             return [
@@ -10,9 +14,13 @@ const PostGuestExpenses = async (req, res) => {
                 expenses.Quantity,
                 expenses.Unit_Price,
                 expenses.Quantity * expenses.Unit_Price 
+                
             ];
         });
         
+               if(Values.length === 0){
+            return res.status(400).json({message:'please enter expenses detail'})
+        }
         const sql = `INSERT INTO GuestExpenses(Booking_id, ExpensesType, Quantity, Unit_price, sub_total) VALUES ?`;
         
         const [GuestExpenses] = await db.promise().query(sql, [Values]);

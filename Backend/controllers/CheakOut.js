@@ -24,6 +24,10 @@ const CheckoutGuest = async (req, res) => {
         const [payments] = await conn.query(`SELECT * FROM GuestPayment WHERE Booking_Id = ?`, [Booking_id]);
         const totalPaid = payments.reduce((sum, pay) => sum + Number(pay.Amount)||0, 0);
 
+        if(totalPaid<totalExpense){
+            return res.status(400).json({message:"please pay full amount to checkout"})
+        }
+
         const historySql = `
             INSERT INTO GuestHistory 
             (Old_Booking_Id, Guest_Id, Room_Id, CheckIn_Date, Total_Expense, Total_Paid, Expense_Details, Payment_Details) 
