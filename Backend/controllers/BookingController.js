@@ -28,14 +28,14 @@ const PostActiveBooking = async (req, res) => {
                 ActiveBooking: null
             });
         }
-        const insertSql = `INSERT INTO ActiveBooking (Guest_Id, Room_Id)VALUES (?, ?) `;
+        const insertSql = `INSERT INTO activeBooking (Guest_Id, Room_Id)VALUES (?, ?) `;
         const [activeBooking] = await conn.query(
             insertSql,
             [Guest_Id, Room_Id]
         );
         const updateRoomSql = `
             UPDATE Room
-            SET Room_Status = 'occupied'
+            SET Room_Status = 'Occupied'
             WHERE Room_Id = ?
         `;
         await conn.query(updateRoomSql, [Room_Id]);
@@ -46,7 +46,7 @@ const PostActiveBooking = async (req, res) => {
         });
 
     } catch (err) {
-        if (!conn) {
+        if (conn) {
             try {
                 await conn.rollback();
             } catch (rollbackError) {
