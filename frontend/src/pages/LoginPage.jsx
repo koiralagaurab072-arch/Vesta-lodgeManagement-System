@@ -29,12 +29,12 @@ export default function LoginPage({ onLoginSuccess }) {
   return (
     <div className="login-page">
       <form noValidate className="login-card" onSubmit={handleSubmit}>
-        <div className="row-inline">
-          <div className="brand-mark">V</div>
-          <div>
-            <div className="brand-name">Vesta</div>
-            <div className="brand-sub">Lodge Management System</div>
-          </div>
+        <div className="row-inline" style={{ justifyContent: 'center' }}>
+          <img
+            src="/vesta-logo.svg"
+            alt="Vesta"
+            style={{ height: 52, width: 'auto', display: 'block' }}
+          />
         </div>
 
         <hr className="divider" />

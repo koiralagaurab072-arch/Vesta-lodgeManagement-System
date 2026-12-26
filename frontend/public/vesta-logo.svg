@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" width="360" height="120" role="img" aria-label="Vesta">
+  <rect width="360" height="120" fill="#F6F5F2" rx="12" />
+  <g transform="translate(36, 22)">
+    <polygon points="0,0 24,0 44,54 56,28 74,28 46,76 28,76" fill="#143d30" />
+    <polygon points="56,0 80,0 68,20 44,20" fill="#143d30" />
+    <circle cx="72" cy="58" r="7" fill="#8a4b00" />
+  </g>
+  <text x="142" y="75" fill="#143d30" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="48" font-weight="600" letter-spacing="-1">Vesta</text>
+</svg>

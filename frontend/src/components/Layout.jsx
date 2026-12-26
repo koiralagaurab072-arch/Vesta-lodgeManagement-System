@@ -34,10 +34,15 @@ export default function Layout({
       <aside className="sidebar">
         <div>
           <div className="brand">
-            <div className="brand-mark">V</div>
+            <img
+              src="/favicon.svg"
+              alt="Vesta"
+              width="34"
+              height="34"
+              style={{ display: 'block', borderRadius: 6, flexShrink: 0 }}
+            />
             <div>
               <div className="brand-name">Vesta</div>
-              <div className="brand-sub">Lodge Management System</div>
             </div>
           </div>
 
