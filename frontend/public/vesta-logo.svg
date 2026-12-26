@@ -1,9 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" width="360" height="120" role="img" aria-label="Vesta">
-  <rect width="360" height="120" fill="#F6F5F2" rx="12" />
-  <g transform="translate(36, 22)">
-    <polygon points="0,0 24,0 44,54 56,28 74,28 46,76 28,76" fill="#143d30" />
-    <polygon points="56,0 80,0 68,20 44,20" fill="#143d30" />
-    <circle cx="72" cy="58" r="7" fill="#8a4b00" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" width="320" height="96" role="img" aria-label="Vesta">
+  <g transform="translate(12, 14)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 34 L34 10 L62 34" stroke="#143d30" stroke-width="5.5" />
+    <path d="M16 30 L16 58 L52 58 L52 30" stroke="#143d30" stroke-width="5" />
+    <path d="M27 58 L27 42 A7 7 0 0 1 41 42 L41 58" fill="#b56a1f" stroke="none" />
+    <line x1="48" y1="22" x2="48" y2="11" stroke="#143d30" stroke-width="5" />
+    <line x1="6" y1="58" x2="62" y2="58" stroke="#143d30" stroke-width="4.5" />
   </g>
-  <text x="142" y="75" fill="#143d30" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="48" font-weight="600" letter-spacing="-1">Vesta</text>
+  <text x="98" y="65" fill="#143d30" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="48" font-weight="600" letter-spacing="-1">Vesta</text>
 </svg>
