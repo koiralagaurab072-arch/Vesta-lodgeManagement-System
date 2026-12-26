@@ -3,7 +3,8 @@
   "services": {
     "backend": {
       "root": "Backend",
-      "framework": "express"
+      "framework": "express",
+      "entrypoint": "server.js"
     },
     "frontend": {
       "root": "frontend",
@@ -11,6 +12,13 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend",
+        "path": "/$1"
+      }
+    },
     {
       "source": "/(.*)",
       "destination": {

@@ -87,30 +87,27 @@ export default function InventoryPage({
     e.preventDefault();
     setInvError('');
     const payload = {
-      Product_Id: Number(invForm.Product_Id),
+      Product_Id: invForm.Product_Id === '' ? '' : Number(invForm.Product_Id),
       Batch_No: invForm.Batch_No.trim(),
-      Quantity: Number(invForm.Quantity),
-      Price: Number(invForm.Price),
+      Quantity: invForm.Quantity === '' ? null : Number(invForm.Quantity),
+      Price: invForm.Price === '' ? '' : Number(invForm.Price),
       Expiry_Date: invForm.Expiry_Date,
     };
-    if (!payload.Product_Id || !payload.Batch_No || !payload.Expiry_Date || Number.isNaN(payload.Quantity) || Number.isNaN(payload.Price)) {
-      setInvError('Fill in all fields.');
-      return;
-    }
 
     setSaving(true);
     try {
       if (editingId) {
-        await api.updateInventory(editingId, payload);
-        notify('Inventory updated.', 'success');
+        const res = await api.updateInventory(editingId, payload);
+        notify(res?.message || 'Inventory updated.', 'success');
       } else {
-        await api.addInventory(payload);
-        notify('Inventory added.', 'success');
+        const res = await api.addInventory(payload);
+        notify(res?.message || 'Inventory added.', 'success');
       }
       setInvModalOpen(false);
       await onRefresh();
     } catch (err) {
       setInvError(err.message);
+      notify(err.message, 'error');
     } finally {
       setSaving(false);
     }
@@ -128,20 +125,17 @@ export default function InventoryPage({
   const handleDeduct = async (e) => {
     e.preventDefault();
     setDeductError('');
-    const productId = Number(deductForm.Product_Id);
-    const qty = Number(deductForm.Deduct_Quantity);
-    if (!productId || !qty || qty <= 0) {
-      setDeductError('Select a product and enter a valid quantity.');
-      return;
-    }
+    const productId = deductForm.Product_Id === '' ? '' : Number(deductForm.Product_Id);
+    const qty = deductForm.Deduct_Quantity === '' ? '' : Number(deductForm.Deduct_Quantity);
     setSaving(true);
     try {
-      await api.deductInventory(productId, qty);
+      const res = await api.deductInventory(productId, qty);
       setDeductOpen(false);
-      notify(`Deducted ${qty} unit(s). Logged in Consumption Log.`, 'success');
+      notify(res?.message || `Deducted ${qty} unit(s). Logged in Consumption Log.`, 'success');
       await onRefresh();
     } catch (err) {
       setDeductError(err.message);
+      notify(err.message, 'error');
     } finally {
       setSaving(false);
     }
@@ -151,9 +145,9 @@ export default function InventoryPage({
     if (!deleteTarget) return;
     setSaving(true);
     try {
-      await api.deleteInventory(deleteTarget.Inventory_Id);
+      const res = await api.deleteInventory(deleteTarget.Inventory_Id);
       setDeleteTarget(null);
-      notify('Inventory deleted.', 'success');
+      notify(res?.message || 'Inventory deleted.', 'success');
       await onRefresh();
     } catch (err) {
       notify(err.message, 'error');
@@ -165,34 +159,31 @@ export default function InventoryPage({
   const handleAddCategory = async (e) => {
     e.preventDefault();
     setCatalogError('');
-    if (!catName.trim()) return;
     try {
-      await api.addCategory(catName.trim());
+      const res = await api.addCategory(catName.trim());
       setCatName('');
-      notify('Category added.', 'success');
+      notify(res?.message || 'Category added.', 'success');
       await onRefresh();
     } catch (err) {
       setCatalogError(err.message);
+      notify(err.message, 'error');
     }
   };
 
   const handleAddProduct = async (e) => {
     e.preventDefault();
     setCatalogError('');
-    if (!prodForm.Category_Id || !prodForm.Product_Name.trim()) {
-      setCatalogError('Select category and enter product name.');
-      return;
-    }
     try {
-      await api.addProduct({
-        Category_Id: Number(prodForm.Category_Id),
+      const res = await api.addProduct({
+        Category_Id: prodForm.Category_Id === '' ? '' : Number(prodForm.Category_Id),
         Product_Name: prodForm.Product_Name.trim(),
       });
       setProdForm({ ...prodForm, Product_Name: '' });
-      notify('Product added.', 'success');
+      notify(res?.message || 'Product added.', 'success');
       await onRefresh();
     } catch (err) {
       setCatalogError(err.message);
+      notify(err.message, 'error');
     }
   };
 
@@ -366,7 +357,7 @@ export default function InventoryPage({
             </>
           }
         >
-          <form id="inv-form" className="form-grid" onSubmit={handleSaveInventory}>
+          <form id="inv-form" noValidate className="form-grid" onSubmit={handleSaveInventory}>
             {invError && (
               <div className="alert alert-error" style={{ gridColumn: '1 / -1' }}>
                 {invError}
@@ -466,7 +457,7 @@ export default function InventoryPage({
             </>
           }
         >
-          <form id="deduct-form" onSubmit={handleDeduct} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <form id="deduct-form" noValidate onSubmit={handleDeduct} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {deductError && <div className="alert alert-error">{deductError}</div>}
             <div className="field">
               <label htmlFor="ded-prod">Product</label>
@@ -515,7 +506,7 @@ export default function InventoryPage({
         >
           {catalogError && <div className="alert alert-error">{catalogError}</div>}
 
-          <form onSubmit={handleAddCategory} className="row-inline" style={{ alignItems: 'flex-end' }}>
+          <form noValidate onSubmit={handleAddCategory} className="row-inline" style={{ alignItems: 'flex-end' }}>
             <div className="field spacer">
               <label htmlFor="cat-new">New Category</label>
               <input
@@ -531,7 +522,7 @@ export default function InventoryPage({
 
           <hr className="divider" />
 
-          <form onSubmit={handleAddProduct} className="form-grid" style={{ alignItems: 'end' }}>
+          <form noValidate onSubmit={handleAddProduct} className="form-grid" style={{ alignItems: 'end' }}>
             <div className="field">
               <label htmlFor="prod-cat">Category</label>
               <select

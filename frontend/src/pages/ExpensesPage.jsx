@@ -79,27 +79,24 @@ export default function ExpensesPage({ hotelExpenses, onRefresh, notify }) {
     setError('');
     const payload = {
       ExpensesType: form.ExpensesType.trim(),
-      cost: Number(form.cost),
+      cost: form.cost === '' ? '' : Number(form.cost),
       Description: form.Description.trim() || null,
     };
-    if (!payload.ExpensesType || Number.isNaN(payload.cost) || payload.cost <= 0) {
-      setError('Enter expense type and valid cost.');
-      return;
-    }
 
     setSaving(true);
     try {
       if (editingId) {
-        await api.updateHotelExpense(editingId, payload);
-        notify('Expense updated.', 'success');
+        const res = await api.updateHotelExpense(editingId, payload);
+        notify(res?.message || 'Expense updated.', 'success');
       } else {
-        await api.addHotelExpense(payload);
-        notify('Expense logged.', 'success');
+        const res = await api.addHotelExpense(payload);
+        notify(res?.message || 'Expense logged.', 'success');
       }
       setModalOpen(false);
       await onRefresh();
     } catch (err) {
       setError(err.message);
+      notify(err.message, 'error');
     } finally {
       setSaving(false);
     }
@@ -109,9 +106,9 @@ export default function ExpensesPage({ hotelExpenses, onRefresh, notify }) {
     if (!deleteTarget) return;
     setSaving(true);
     try {
-      await api.deleteHotelExpense(deleteTarget.HotelExpenses_Id);
+      const res = await api.deleteHotelExpense(deleteTarget.HotelExpenses_Id);
       setDeleteTarget(null);
-      notify('Expense deleted.', 'success');
+      notify(res?.message || 'Expense deleted.', 'success');
       await onRefresh();
     } catch (err) {
       notify(err.message, 'error');
@@ -270,7 +267,7 @@ export default function ExpensesPage({ hotelExpenses, onRefresh, notify }) {
             </>
           }
         >
-          <form id="expense-form" onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <form id="expense-form" noValidate onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {error && <div className="alert alert-error">{error}</div>}
             <div className="field">
               <label htmlFor="exp-type">Expense Type</label>

@@ -15,6 +15,10 @@ export function setToken(token) {
   }
 }
 
+export function getApiMessage(res, fallback = 'Done.') {
+  return res?.message || res?.messsage || res?.Error || res?.error || fallback;
+}
+
 export async function apiRequest(path, options = {}) {
   const token = getToken();
   const headers = {
@@ -46,7 +50,9 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (!res.ok) {
-    const err = new Error(data?.message || data?.Error || `Request failed (${res.status})`);
+    const err = new Error(
+      data?.message || data?.messsage || data?.Error || data?.error || `Request failed (${res.status})`
+    );
     err.status = res.status;
     err.data = data;
     throw err;

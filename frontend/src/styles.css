@@ -879,9 +879,10 @@ tbody tr.clickable:hover {
 /* Toast */
 .toast {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
-  padding: 10px 14px;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 11px 18px;
   border-radius: var(--radius);
   font-size: 13px;
   font-weight: 500;
@@ -889,6 +890,9 @@ tbody tr.clickable:hover {
   color: #fff;
   z-index: 200;
   border: 1px solid var(--text);
+  max-width: min(92vw, 480px);
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
 }
 
 .toast.error {

@@ -28,7 +28,7 @@ export default function LoginPage({ onLoginSuccess }) {
 
   return (
     <div className="login-page">
-      <form className="login-card" onSubmit={handleSubmit}>
+      <form noValidate className="login-card" onSubmit={handleSubmit}>
         <div className="row-inline">
           <div className="brand-mark">V</div>
           <div>

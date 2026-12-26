@@ -42,29 +42,26 @@ export default function RoomsPage({ rooms, onRefresh, notify }) {
     e.preventDefault();
     setError('');
     const payload = {
-      Room_NO: Number(form.Room_NO),
+      Room_NO: form.Room_NO === '' ? '' : Number(form.Room_NO),
       Room_Type: form.Room_Type.trim(),
-      Room_Price: Number(form.Room_Price),
+      Room_Price: form.Room_Price === '' ? '' : Number(form.Room_Price),
       Room_Status: form.Room_Status,
     };
-    if (!payload.Room_NO || !payload.Room_Type || Number.isNaN(payload.Room_Price)) {
-      setError('Fill in room number, type, and price.');
-      return;
-    }
 
     setSaving(true);
     try {
       if (editingId) {
-        await api.updateRoom(editingId, payload);
-        notify(`Room ${payload.Room_NO} updated.`, 'success');
+        const res = await api.updateRoom(editingId, payload);
+        notify(res?.message || `Room ${payload.Room_NO} updated.`, 'success');
       } else {
-        await api.createRoom(payload);
-        notify(`Room ${payload.Room_NO} added.`, 'success');
+        const res = await api.createRoom(payload);
+        notify(res?.message || `Room ${payload.Room_NO} added.`, 'success');
       }
       setModalOpen(false);
       await onRefresh();
     } catch (err) {
       setError(err.message);
+      notify(err.message, 'error');
     } finally {
       setSaving(false);
     }
@@ -74,8 +71,8 @@ export default function RoomsPage({ rooms, onRefresh, notify }) {
     if (!deleteTarget) return;
     setSaving(true);
     try {
-      await api.deleteRoom(deleteTarget.Room_Id);
-      notify(`Room ${deleteTarget.Room_NO} deleted.`, 'success');
+      const res = await api.deleteRoom(deleteTarget.Room_Id);
+      notify(res?.message || `Room ${deleteTarget.Room_NO} deleted.`, 'success');
       setDeleteTarget(null);
       await onRefresh();
     } catch (err) {
@@ -160,7 +157,7 @@ export default function RoomsPage({ rooms, onRefresh, notify }) {
             </>
           }
         >
-          <form id="room-form" className="form-grid" onSubmit={handleSubmit}>
+          <form id="room-form" noValidate className="form-grid" onSubmit={handleSubmit}>
             {error && (
               <div className="alert alert-error" style={{ gridColumn: '1 / -1' }}>
                 {error}

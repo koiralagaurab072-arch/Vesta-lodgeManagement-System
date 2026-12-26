@@ -161,42 +161,38 @@ export default function ActiveBookingsPage({
       let guestId = Number(selectedGuestId);
 
       if (guestMode === 'new') {
-        const cleanContact = guestForm.ContactNo.trim();
-        if (!guestForm.Full_Name.trim() || !cleanContact || !guestForm.Address.trim()) {
-          setBookingError('Full name, contact number, and address are required.');
-          setSavingBooking(false);
-          return;
-        }
-        if (cleanContact.length < 10) {
-          setBookingError('Contact number must be at least 10 characters.');
-          setSavingBooking(false);
-          return;
-        }
         const guestRes = await api.createGuest({
           Full_Name: guestForm.Full_Name.trim(),
-          ContactNo: cleanContact,
+          ContactNo: guestForm.ContactNo.trim(),
           Identity_NO: guestForm.Identity_NO.trim() || null,
           IdType: guestForm.IdType || null,
           Address: guestForm.Address.trim(),
         });
-        guestId = guestRes?.Guest?.insertId;
-        if (!guestId) throw new Error('Guest created but ID was not returned.');
+        guestId =
+          typeof guestRes?.Guest === 'object'
+            ? guestRes?.Guest?.insertId
+            : guestRes?.Guest;
+        if (!guestId) throw new Error(guestRes?.message || 'Guest created but ID was not returned.');
+        if (guestRes?.message) notify(guestRes.message, 'success');
       } else if (!guestId) {
-        setBookingError('Select an existing guest.');
+        const msg = 'Select an existing guest.';
+        setBookingError(msg);
+        notify(msg, 'error');
         setSavingBooking(false);
         return;
       }
 
-      await api.createActiveBooking({
-        Guest_Id: guestId,
+      const bookingRes = await api.createActiveBooking({
+        Guest_Id: Number(guestId),
         Room_Id: Number(selectedRoomId),
       });
 
       setNewOpen(false);
-      notify('Booking created.', 'success');
+      notify(bookingRes?.message || 'Booking created.', 'success');
       await onRefresh();
     } catch (err) {
       setBookingError(err.message);
+      notify(err.message, 'error');
     } finally {
       setSavingBooking(false);
     }
@@ -241,27 +237,16 @@ export default function ActiveBookingsPage({
         Unit_Price: Number(r.Unit_Price),
       }));
 
-    if (payload.length === 0) {
-      setExpenseError('Enter at least one expense item.');
-      return;
-    }
-
-    for (const row of payload) {
-      if (!row.ExpensesType || !row.Quantity || row.Quantity <= 0 || Number.isNaN(row.Unit_Price) || row.Unit_Price < 0) {
-        setExpenseError('Each expense needs a type, valid quantity, and unit price.');
-        return;
-      }
-    }
-
     setSavingExpenses(true);
     try {
-      await api.addGuestExpenses(selectedBooking.Booking_Id, payload);
+      const res = await api.addGuestExpenses(selectedBooking.Booking_Id, payload);
       setDraftExpenses([EMPTY_EXPENSE_ROW()]);
-      notify('Expenses saved.', 'success');
+      notify(res?.message || 'Expenses saved.', 'success');
       await loadBookingFinancials(selectedBooking);
       await onRefresh();
     } catch (err) {
       setExpenseError(err.message);
+      notify(err.message, 'error');
     } finally {
       setSavingExpenses(false);
     }
@@ -298,19 +283,15 @@ export default function ActiveBookingsPage({
         Amount: Number(p.Amount),
       }));
 
-    if (payments.length === 0) {
-      setPaymentError('Enter a payment amount.');
-      return;
-    }
-
     setSavingPayment(true);
     try {
-      await api.addGuestPayments(selectedBooking.Booking_Id, payments);
-      notify('Payment recorded.', 'success');
+      const res = await api.addGuestPayments(selectedBooking.Booking_Id, payments);
+      notify(res?.message || 'Payment recorded.', 'success');
       await loadBookingFinancials(selectedBooking);
       await onRefresh();
     } catch (err) {
       setPaymentError(err.message);
+      notify(err.message, 'error');
     } finally {
       setSavingPayment(false);
     }
@@ -320,13 +301,13 @@ export default function ActiveBookingsPage({
     if (!selectedBooking) return;
     setCheckingOut(true);
     try {
-      await api.checkoutGuest(selectedBooking.Booking_Id);
+      const res = await api.checkoutGuest(selectedBooking.Booking_Id);
       setConfirmCheckoutOpen(false);
       setSelectedBooking(null);
       setView('list');
       setBookingExpenses([]);
       setBookingPayments([]);
-      notify('Checkout complete. Saved to Customer History.', 'success');
+      notify(res?.message || 'Checkout complete. Saved to Customer History.', 'success');
       await onRefresh();
     } catch (err) {
       notify(err.message, 'error');
@@ -418,7 +399,7 @@ export default function ActiveBookingsPage({
             </div>
           </div>
 
-          <form onSubmit={handleSaveExpenses} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <form noValidate onSubmit={handleSaveExpenses} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {expenseError && <div className="alert alert-error">{expenseError}</div>}
 
             {draftExpenses.map((row, idx) => {
@@ -665,7 +646,7 @@ export default function ActiveBookingsPage({
               </button>
             </div>
 
-            <form onSubmit={handleSavePayment} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <form noValidate onSubmit={handleSavePayment} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {paymentError && <div className="alert alert-error">{paymentError}</div>}
 
               {draftPayments.map((row, idx) => (
@@ -923,7 +904,7 @@ export default function ActiveBookingsPage({
             </>
           }
         >
-          <form id="new-booking-form" onSubmit={handleCreateBooking} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <form id="new-booking-form" noValidate onSubmit={handleCreateBooking} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {bookingError && <div className="alert alert-error">{bookingError}</div>}
 
             <div className="tabs">
@@ -960,9 +941,6 @@ export default function ActiveBookingsPage({
                   <input
                     id="g-contact"
                     className="input"
-                    required
-                    minLength={10}
-                    maxLength={15}
                     value={guestForm.ContactNo}
                     onChange={(e) => setGuestForm({ ...guestForm, ContactNo: e.target.value })}
                   />
