@@ -45,7 +45,7 @@ const UpdateInventory = async (req, res) => {
             SET Product_Id = ?, Batch_No = ?, Quantity = ?, Price = ?, Expiry_Date = ? 
             WHERE Inventory_Id = ?
         `;
-        const [result] = await db.promise().query(sql, [Product_Id, Batch_No, Quantity, Price, Expiry_Date, id]);
+        const [result] = await db.promise().query(sql, [Product_Id, Batch_No, Quantity, Price, Expiry_Date||null, id]);
         if (result.affectedRows === 0) return res.status(404).json({ message: "Inventory record not found" });
         return res.status(200).json({ message: "Inventory updated successfully" });
     } catch (err) {
