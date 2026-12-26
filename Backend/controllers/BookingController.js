@@ -67,7 +67,7 @@ const PostActiveBooking = async (req, res) => {
 
 const GetActiveBookings = async (req, res) => {
     try {
-         const sql = `
+        const sql = `
     SELECT 
         ab.Booking_Id,
         ab.Guest_Id,
@@ -149,6 +149,130 @@ const GetSingleActiveBooking = async (req, res) => {
         });
     }
 }
+
+
+
+
+const deleteBooking = async (req, res) => {
+
+    try {
+        const { Booking_Id } = req.params
+        const sql = `Delete from activebooking where Booking_Id=?`
+        const [deleteBooking] = await db.promise().query(sql, [Booking_Id]);
+        if (deleteBooking.affectedRows === 0) {
+            return res.status(404).json({ message: "booking id not found" })
+        }
+        res.status(200).json({
+            message: "Booking deleted sucessfully ",
+            deleteBooking: deleteBooking.affectedRows
+        }
+        )
+    } catch (err) {
+        console.error('Error fetching single active booking:', err.message);
+        return res.status(500).json({
+            message: "Internal server error while fetching the booking",
+            Error: err.message
+        });
+
+    }
+}
+
+const updatebooking = async (req, res) => {
+  const { Booking_Id } = req.params;
+  const { Room_Id: newRoomId } = req.body;
+
+  if (!Booking_Id || !newRoomId) {
+    return res.status(400).json({
+      message: "Booking_Id and Room_Id are required",
+      ActiveBooking: null
+    });
+  }
+
+  let conn;
+  try {
+    conn = await db.promise().getConnection();
+    await conn.beginTransaction();
+
+    const [bookings] = await conn.query(
+      `SELECT Room_Id FROM activebooking WHERE Booking_Id = ? FOR UPDATE`,
+      [Booking_Id]
+    );
+    if (bookings.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({
+        message: "Booking not found",
+        ActiveBooking: null
+      });
+    }
+    const oldRoomId = bookings[0].Room_Id;
+
+    if (oldRoomId === newRoomId) {
+      await conn.commit();
+      return res.status(200).json({
+        message: `Booking ${Booking_Id} is already assigned to room ${newRoomId}`,
+        ActiveBooking: Booking_Id
+      });
+    }
+
+    const [newRooms] = await conn.query(
+      `SELECT Room_Status FROM Room WHERE Room_Id = ? FOR UPDATE`,
+      [newRoomId]
+    );
+    if (newRooms.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({
+        message: "New room not found",
+        ActiveBooking: null
+      });
+    }
+    if (newRooms[0].Room_Status === 'Occupied') {
+      await conn.rollback();
+      return res.status(409).json({
+        message: "New room is already occupied",
+        ActiveBooking: null
+      });
+    }
+
+    await conn.query(
+      `UPDATE activebooking SET Room_Id = ? WHERE Booking_Id = ?`,
+      [newRoomId, Booking_Id]
+    );
+    await conn.query(
+      `UPDATE Room SET Room_Status = 'Available' WHERE Room_Id = ?`,
+      [oldRoomId]
+    );
+    await conn.query(
+      `UPDATE Room SET Room_Status = 'Occupied' WHERE Room_Id = ?`,
+      [newRoomId]
+    );
+
+    await conn.commit();
+    return res.status(200).json({
+      message: `Booking ${Booking_Id} moved to room ${newRoomId} successfully`,
+      ActiveBooking: Booking_Id
+    });
+  } catch (err) {
+    if (conn) {
+      try {
+        await conn.rollback();
+      } catch (rollbackError) {
+        console.error('Rollback Error:', rollbackError.message);
+      }
+    }
+    return res.status(500).json({
+      message: "Internal server error while updating booking",
+      Error: err.message
+    });
+  } finally {
+    if (conn) {
+      conn.release();
+    }
+  }
+};
+
+
+
+
 module.exports = {
-    PostActiveBooking, GetActiveBookings,GetSingleActiveBooking
+    PostActiveBooking, GetActiveBookings, GetSingleActiveBooking,updatebooking,deleteBooking
 };
