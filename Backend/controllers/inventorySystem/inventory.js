@@ -8,7 +8,7 @@ const AddInventory = async (req, res) => {
 
     try {
         const sql = `INSERT INTO Inventory (Product_Id, Batch_No, Quantity, Price, Expiry_Date) VALUES (?, ?, ?, ?, ?)`;
-        const [result] = await db.promise().query(sql, [Product_Id, Batch_No, Quantity, Price, Expiry_Date]);
+        const [result] = await db.promise().query(sql, [Product_Id, Batch_No, Quantity, Price, Expiry_Date||null]);
         return res.status(201).json({ message: "Stock added successfully", Inventory_Id: result.insertId });
     } catch (err) {
         return res.status(500).json({ message: "Internal server error", error: err.message });

@@ -8,7 +8,7 @@ const InventoryTable=()=>{
     Quantity INT NOT NULL,
     Price DECIMAL(10,2) NOT NULL,
     Entry_Date DATETIME DEFAULT CURRENT_TIMESTAMP,
-    Expiry_Date DATE NOT NULL,
+    Expiry_Date DATE ,
     FOREIGN KEY (Product_Id) REFERENCES Products(Product_Id)
     );`
 
