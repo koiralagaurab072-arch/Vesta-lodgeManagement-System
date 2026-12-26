@@ -100,8 +100,45 @@ export default function InventoryPage({
         const res = await api.updateInventory(editingId, payload);
         notify(res?.message || 'Inventory updated.', 'success');
       } else {
-        const res = await api.addInventory(payload);
-        notify(res?.message || 'Inventory added.', 'success');
+        const selectedProd = products.find(
+          (p) => Number(p.Product_Id) === Number(payload.Product_Id)
+        );
+        const normBatch = payload.Batch_No.trim().toLowerCase();
+        const normExpiry = toDateInputValue(payload.Expiry_Date);
+        const existing =
+          payload.Product_Id &&
+          normBatch &&
+          payload.Quantity !== null &&
+          !Number.isNaN(payload.Quantity)
+            ? inventory.find((item) => {
+                const sameId = Number(item.Product_Id) === Number(payload.Product_Id);
+                const sameProduct =
+                  !selectedProd ||
+                  String(item.Product_Name || '').trim().toLowerCase() ===
+                    String(selectedProd.Product_Name || '').trim().toLowerCase();
+                const sameCategory =
+                  !selectedProd ||
+                  String(item.Category_Name || '').trim().toLowerCase() ===
+                    String(selectedProd.Category_Name || '').trim().toLowerCase();
+                const sameBatch =
+                  String(item.Batch_No || '').trim().toLowerCase() === normBatch;
+                const sameExpiry = toDateInputValue(item.Expiry_Date) === normExpiry;
+                return sameId && sameProduct && sameCategory && sameBatch && sameExpiry;
+              })
+            : null;
+
+        if (existing) {
+          const mergedPayload = {
+            ...payload,
+            Quantity: (Number(existing.Quantity) || 0) + Number(payload.Quantity),
+            Price: payload.Price === '' ? Number(existing.Price) : payload.Price,
+          };
+          const res = await api.updateInventory(existing.Inventory_Id, mergedPayload);
+          notify(res?.message || 'Inventory updated.', 'success');
+        } else {
+          const res = await api.addInventory(payload);
+          notify(res?.message || 'Inventory added.', 'success');
+        }
       }
       setInvModalOpen(false);
       await onRefresh();
