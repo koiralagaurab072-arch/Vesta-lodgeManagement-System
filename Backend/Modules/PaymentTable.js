@@ -5,7 +5,7 @@ const PaymentTable = () => {
     Payment_Id INT PRIMARY KEY AUTO_INCREMENT,
     Booking_Id INT NOT NULL,
     Amount DECIMAL(10,2) NOT NULL,
-    PaymentDate DATE DEFAULT CURRENT_TIMESTAMP,
+    PaymentDate DATETIME DEFAULT CURRENT_TIMESTAMP,
     PaymentMethod ENUM(
         'Cash',
         'Credit Card',
@@ -15,6 +15,8 @@ const PaymentTable = () => {
     ) DEFAULT 'Cash',
     FOREIGN KEY (Booking_Id) REFERENCES activebooking(Booking_Id)
   )`;
+
+  const updatesql=`ALTER TABLE GuestPayment MODIFY PaymentDate DATETIME DEFAULT CURRENT_TIMESTAMP`;
 
     db.query(sql, (err) => {
 
