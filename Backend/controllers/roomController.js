@@ -5,9 +5,9 @@ const CreateRoom = async (req, res) => {
     try {
         const data = req.body;
 
-        if (!data.Room_NO || !data.Room_Price || !data.Room_Type) {
+        if (!Number.isInteger(data.roomNo) || data.roomNo <= 0 || !data.Room_Price || !data.Room_Type) {
             return res.status(400).json({
-                message: "Room_NO, Room_Price, and Room_Type are required.",
+                message: "All fields required and sign should be positive ",
                 Room: null
             });
         }
@@ -144,4 +144,4 @@ const DeleteRoom = async (req, res) => {
 }
 
 
-module.exports = { CreateRoom, GetAllRoom, GetSingleRoom, UpdateRoom,DeleteRoom };
+module.exports = { CreateRoom, GetAllRoom, GetSingleRoom, UpdateRoom, DeleteRoom };
