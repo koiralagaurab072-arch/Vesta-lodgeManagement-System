@@ -90,4 +90,6 @@ FROM GuestHistory gh
     }
 };
 
+
+
 module.exports = { GetGuestHistory, GetSingleGuestHistory };

@@ -118,6 +118,13 @@ export const api = {
   },
   createActiveBooking: (payload) =>
     apiRequest('/activeBooking', { method: 'POST', body: JSON.stringify(payload) }),
+  updateActiveBooking: (bookingId, Room_Id) =>
+    apiRequest(`/activeBooking/${bookingId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ Room_Id }),
+    }),
+  deleteActiveBooking: (bookingId) =>
+    apiRequest(`/activeBooking/${bookingId}`, { method: 'DELETE' }),
 
   // Guest Expenses (uses ?bookingId= added in VestaLodgeApp copy)
   getGuestExpenses: (bookingId) => {

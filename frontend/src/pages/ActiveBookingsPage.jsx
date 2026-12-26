@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Plus,
+  Pencil,
   ArrowLeft,
   ArrowRight,
   Trash2,
@@ -69,6 +70,14 @@ export default function ActiveBookingsPage({
   const [savingPayment, setSavingPayment] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
   const [confirmCheckoutOpen, setConfirmCheckoutOpen] = useState(false);
+
+  // Edit / Delete active booking modals
+  const [editTarget, setEditTarget] = useState(null);
+  const [editRoomId, setEditRoomId] = useState('');
+  const [editError, setEditError] = useState('');
+  const [updatingBooking, setUpdatingBooking] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deletingBooking, setDeletingBooking] = useState(false);
 
   const freeRooms = useMemo(
     () => rooms.filter((r) => String(r.Room_Status || '').toLowerCase() === 'available'),
@@ -294,6 +303,48 @@ export default function ActiveBookingsPage({
       notify(err.message, 'error');
     } finally {
       setSavingPayment(false);
+    }
+  };
+
+  const openEditBooking = (booking) => {
+    setEditTarget(booking);
+    setEditRoomId(booking.Room_Id ? String(booking.Room_Id) : '');
+    setEditError('');
+  };
+
+  const handleUpdateBooking = async (e) => {
+    e.preventDefault();
+    if (!editTarget) return;
+    setEditError('');
+    setUpdatingBooking(true);
+    try {
+      const res = await api.updateActiveBooking(
+        editTarget.Booking_Id,
+        editRoomId === '' ? '' : Number(editRoomId)
+      );
+      setEditTarget(null);
+      notify(res?.message || 'Booking updated successfully', 'success');
+      await onRefresh();
+    } catch (err) {
+      setEditError(err.message);
+      notify(err.message, 'error');
+    } finally {
+      setUpdatingBooking(false);
+    }
+  };
+
+  const handleDeleteBooking = async () => {
+    if (!deleteTarget) return;
+    setDeletingBooking(true);
+    try {
+      const res = await api.deleteActiveBooking(deleteTarget.Booking_Id);
+      setDeleteTarget(null);
+      notify(res?.message || 'Booking deleted successfully', 'success');
+      await onRefresh();
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setDeletingBooking(false);
     }
   };
 
@@ -865,16 +916,42 @@ export default function ActiveBookingsPage({
                     {formatMoney(b.Total_Expense)}
                   </td>
                   <td className="text-right">
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openBookingDetails(b);
-                      }}
-                    >
-                      Details
-                    </button>
+                    <div className="row-inline" style={{ justifyContent: 'flex-end' }}>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openBookingDetails(b);
+                        }}
+                      >
+                        Details
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-icon"
+                        title="Change Room"
+                        aria-label={`Edit booking ${b.Booking_Id}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditBooking(b);
+                        }}
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-icon btn-danger"
+                        title="Delete Booking"
+                        aria-label={`Delete booking ${b.Booking_Id}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteTarget(b);
+                        }}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -1022,6 +1099,104 @@ export default function ActiveBookingsPage({
               )}
             </div>
           </form>
+        </Modal>
+      )}
+
+      {editTarget && (
+        <Modal
+          title={`Update Booking #${editTarget.Booking_Id}`}
+          onClose={() => setEditTarget(null)}
+          footer={
+            <>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setEditTarget(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="edit-booking-form"
+                className="btn btn-primary"
+                disabled={updatingBooking}
+              >
+                {updatingBooking ? 'Updating...' : 'Update Booking'}
+              </button>
+            </>
+          }
+        >
+          <form
+            id="edit-booking-form"
+            noValidate
+            onSubmit={handleUpdateBooking}
+            style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+          >
+            {editError && <div className="alert alert-error">{editError}</div>}
+            <div className="kv-grid">
+              <div>
+                <div className="kv-label">Guest</div>
+                <div className="kv-value">{editTarget.Full_Name}</div>
+              </div>
+              <div>
+                <div className="kv-label">Current Room</div>
+                <div className="kv-value">Room {editTarget.Room_NO}</div>
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="edit-bk-room">Assign Room</label>
+              <select
+                id="edit-bk-room"
+                className="select"
+                value={editRoomId}
+                onChange={(e) => setEditRoomId(e.target.value)}
+              >
+                {editTarget.Room_Id && (
+                  <option value={editTarget.Room_Id}>
+                    Room {editTarget.Room_NO} — {editTarget.Room_Type} (Current)
+                  </option>
+                )}
+                {freeRooms
+                  .filter((r) => r.Room_Id !== editTarget.Room_Id)
+                  .map((r) => (
+                    <option key={r.Room_Id} value={r.Room_Id}>
+                      Room {r.Room_NO} — {r.Room_Type} ({formatMoney(r.Room_Price)})
+                    </option>
+                  ))}
+              </select>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {deleteTarget && (
+        <Modal
+          title="Delete Booking"
+          onClose={() => setDeleteTarget(null)}
+          footer={
+            <>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setDeleteTarget(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger-solid"
+                disabled={deletingBooking}
+                onClick={handleDeleteBooking}
+              >
+                {deletingBooking ? 'Deleting...' : 'Delete'}
+              </button>
+            </>
+          }
+        >
+          <p style={{ margin: 0 }}>
+            Delete booking <strong>#{deleteTarget.Booking_Id}</strong> for{' '}
+            <strong>{deleteTarget.Full_Name}</strong> (Room {deleteTarget.Room_NO})?
+          </p>
         </Modal>
       )}
     </>
