@@ -2,7 +2,7 @@ const db = require('../../db');
 
 const AddInventory = async (req, res) => {
     const { Product_Id, Batch_No, Quantity, Price, Expiry_Date } = req.body;
-    if (!Product_Id || !Batch_No || Quantity == null || !Price || !Expiry_Date) {
+    if (!Product_Id || !Batch_No || Quantity == null || !Price ) {
         return res.status(400).json({ message: "All inventory fields are required" });
     }
 
