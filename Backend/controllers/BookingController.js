@@ -154,28 +154,74 @@ const GetSingleActiveBooking = async (req, res) => {
 
 
 const deleteBooking = async (req, res) => {
+  const { Booking_Id } = req.params;
 
-    try {
-        const { Booking_Id } = req.params
-        const sql = `Delete from activebooking where Booking_Id=?`
-        const [deleteBooking] = await db.promise().query(sql, [Booking_Id]);
-        if (deleteBooking.affectedRows === 0) {
-            return res.status(404).json({ message: "booking id not found" })
-        }
-        res.status(200).json({
-            message: "Booking deleted sucessfully ",
-            deleteBooking: deleteBooking.affectedRows
-        }
-        )
-    } catch (err) {
-        console.error('Error fetching single active booking:', err.message);
-        return res.status(500).json({
-            message: "Internal server error while fetching the booking",
-            Error: err.message
-        });
+  let conn;
+  try {
+    conn = await db.promise().getConnection();
+    await conn.beginTransaction();
 
+    const [bookings] = await conn.query(
+      `SELECT Room_Id FROM activebooking WHERE Booking_Id = ? FOR UPDATE`,
+      [Booking_Id]
+    );
+    if (bookings.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({
+        message: "Booking not found"
+      });
     }
-}
+
+    const [expenses] = await conn.query(
+      `SELECT Expenses_Id FROM GuestExpenses WHERE Booking_Id = ? LIMIT 1`,
+      [Booking_Id]
+    );
+    const [payments] = await conn.query(
+      `SELECT Payment_Id FROM GuestPayment WHERE Booking_Id = ? LIMIT 1`,
+      [Booking_Id]
+    );
+
+    if (expenses.length > 0 || payments.length > 0) {
+      await conn.rollback();
+      return res.status(400).json({
+        message: "There are transactions in this booking. Please clear the guest expenses and payments first."
+      });
+    }
+
+    const roomId = bookings[0].Room_Id;
+
+    await conn.query(
+      `DELETE FROM activebooking WHERE Booking_Id = ?`,
+      [Booking_Id]
+    );
+    await conn.query(
+      `UPDATE Room SET Room_Status = 'Available' WHERE Room_Id = ?`,
+      [roomId]
+    );
+
+    await conn.commit();
+    return res.status(200).json({
+      message: "Booking deleted successfully",
+      Room_Id: roomId
+    });
+  } catch (err) {
+    if (conn) {
+      try {
+        await conn.rollback();
+      } catch (rollbackError) {
+        console.error('Rollback Error:', rollbackError.message);
+      }
+    }
+    return res.status(500).json({
+      message: "Internal server error while deleting booking",
+      Error: err.message
+    });
+  } finally {
+    if (conn) {
+      conn.release();
+    }
+  }
+};
 
 const updatebooking = async (req, res) => {
   const { Booking_Id } = req.params;

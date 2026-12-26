@@ -5,7 +5,7 @@ const CreateRoom = async (req, res) => {
     try {
         const data = req.body;
 
-        if ( data.Room_No <0 || !data.Room_Price || !data.Room_Type) {
+        if (data.Room_No < 0 || !data.Room_Price || !data.Room_Type) {
             return res.status(400).json({
                 message: "All fields required and sign should be positive ",
                 Room: null
