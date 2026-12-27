@@ -368,15 +368,15 @@ a {
 }
 
 .room-tile.booked {
-  background: #8f1d1d;
-  border-color: #701515;
+  background: #F72E2B;
+  border-color: #d92220;
   color: #ffffff;
 }
 
 .room-tile.free {
-  background: #2f6f5e;
-  border-color: #235548;
-  color: #ffffff;
+  background: #76DE7D;
+  border-color: #54c45c;
+  color: #0f2e17;
 }
 
 .room-tile.maintenance {
@@ -404,8 +404,8 @@ a {
   flex-shrink: 0;
 }
 
-.status-dot.booked { background: rgba(255, 255, 255, 0.92); }
-.status-dot.free { background: rgba(255, 255, 255, 0.92); }
+.status-dot.booked { background: #ffffff; }
+.status-dot.free { background: #0f2e17; }
 .status-dot.maintenance { background: var(--warn); }
 
 .room-tile-type {
@@ -458,6 +458,61 @@ a {
   margin: 2px 0 0;
 }
 
+.room-card.booked {
+  background: #F72E2B;
+  border-color: #d92220;
+  color: #ffffff;
+}
+
+.room-card.booked .room-card-num {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.room-card.booked .room-card-bottom {
+  border-top-color: rgba(255, 255, 255, 0.35);
+}
+
+.room-card.booked .badge {
+  background: #ffffff;
+  color: #b91c1c;
+  border-color: #ffffff;
+}
+
+.room-card.free {
+  background: #76DE7D;
+  border-color: #54c45c;
+  color: #0f2e17;
+}
+
+.room-card.free .room-card-num {
+  color: rgba(15, 46, 23, 0.8);
+}
+
+.room-card.free .room-card-bottom {
+  border-top-color: rgba(15, 46, 23, 0.2);
+}
+
+.room-card.free .badge {
+  background: #0f2e17;
+  color: #ffffff;
+  border-color: #0f2e17;
+}
+
+.room-card.maintenance {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.room-card.maintenance .room-card-num {
+  color: var(--warn-text);
+  opacity: 0.85;
+}
+
+.room-card.maintenance .room-card-bottom {
+  border-top-color: rgba(113, 63, 18, 0.2);
+}
+
 .room-card-bottom {
   display: flex;
   align-items: center;
@@ -482,6 +537,39 @@ a {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.expiry-card.expiry-alert {
+  background: #F72E2B;
+  border-color: #d92220;
+  color: #ffffff;
+}
+
+.expiry-card.expiry-alert .text-muted {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.expiry-card.expiry-alert .badge {
+  background: #ffffff;
+  color: #b91c1c;
+  border-color: #ffffff;
+}
+
+/* Inventory expiry row */
+tbody tr.inv-row-expiry td {
+  background: #F72E2B;
+  color: #ffffff;
+  border-bottom-color: rgba(255, 255, 255, 0.28);
+}
+
+tbody tr.inv-row-expiry .text-muted {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+tbody tr.inv-row-expiry .badge {
+  background: #ffffff;
+  color: #b91c1c;
+  border-color: #ffffff;
 }
 
 /* Compact list */
@@ -618,9 +706,9 @@ a {
 }
 
 .badge-low-solid {
-  background: #8f1d1d;
+  background: #F72E2B;
   color: #ffffff;
-  border-color: #701515;
+  border-color: #d92220;
 }
 
 .badge-neutral {
@@ -823,8 +911,8 @@ tbody tr.clickable:hover {
 }
 
 .alert-low-solid {
-  background: #8f1d1d;
-  border-color: #701515;
+  background: #F72E2B;
+  border-color: #d92220;
   color: #ffffff;
 }
 

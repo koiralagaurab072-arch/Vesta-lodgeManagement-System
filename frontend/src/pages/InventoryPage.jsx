@@ -317,7 +317,7 @@ export default function InventoryPage({
                 const isLow = Number(item.Quantity) <= 10;
                 const isExpiring = days !== null && days <= 7;
                 return (
-                  <tr key={item.Inventory_Id}>
+                  <tr key={item.Inventory_Id} className={isExpiring ? 'inv-row-expiry' : ''}>
                     <td className="text-muted">#{item.Inventory_Id}</td>
                     <td className="font-medium">{item.Product_Name}</td>
                     <td>{item.Category_Name}</td>

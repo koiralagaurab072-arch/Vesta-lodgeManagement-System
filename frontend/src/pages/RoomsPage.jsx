@@ -82,10 +82,17 @@ export default function RoomsPage({ rooms, onRefresh, notify }) {
     }
   };
 
-  const renderBadge = (status) => {
+  const statusKey = (status) => {
     const s = String(status || '').toLowerCase();
-    if (s === 'occupied') return <span className="badge badge-booked">Booked</span>;
-    if (s === 'available') return <span className="badge badge-free">Free</span>;
+    if (s === 'occupied') return 'booked';
+    if (s === 'available') return 'free';
+    return 'maintenance';
+  };
+
+  const renderBadge = (status) => {
+    const key = statusKey(status);
+    if (key === 'booked') return <span className="badge badge-booked">Booked</span>;
+    if (key === 'free') return <span className="badge badge-free">Free</span>;
     return <span className="badge badge-warn">Maintenance</span>;
   };
 
@@ -103,7 +110,7 @@ export default function RoomsPage({ rooms, onRefresh, notify }) {
       ) : (
         <div className="rooms-cards">
           {rooms.map((room) => (
-            <article key={room.Room_Id} className="room-card">
+            <article key={room.Room_Id} className={`room-card ${statusKey(room.Room_Status)}`}>
               <div className="room-card-top">
                 <div>
                   <div className="room-card-num">Room {room.Room_NO}</div>
