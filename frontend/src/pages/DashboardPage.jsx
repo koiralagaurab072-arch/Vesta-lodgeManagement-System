@@ -192,7 +192,7 @@ export default function DashboardPage({
           </div>
 
           <div
-            className="alert alert-warn row-inline"
+            className="alert alert-low-solid row-inline"
             style={{ justifyContent: 'space-between', marginBottom: 10 }}
           >
             <span className="font-semibold">
@@ -215,7 +215,7 @@ export default function DashboardPage({
                       Batch {item.Batch_No}
                     </div>
                   </div>
-                  <span className="badge badge-warn">{item.Quantity}</span>
+                  <span className="badge badge-low-solid">{item.Quantity}</span>
                 </li>
               ))}
             </ul>

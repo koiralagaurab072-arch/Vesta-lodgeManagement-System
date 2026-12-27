@@ -368,15 +368,15 @@ a {
 }
 
 .room-tile.booked {
-  background: var(--booked-bg);
-  border-color: var(--booked-border);
-  color: var(--booked-text);
+  background: #8f1d1d;
+  border-color: #701515;
+  color: #ffffff;
 }
 
 .room-tile.free {
-  background: var(--free-bg);
-  border-color: var(--free-border);
-  color: var(--free-text);
+  background: #2f6f5e;
+  border-color: #235548;
+  color: #ffffff;
 }
 
 .room-tile.maintenance {
@@ -404,8 +404,8 @@ a {
   flex-shrink: 0;
 }
 
-.status-dot.booked { background: var(--booked); }
-.status-dot.free { background: var(--free); }
+.status-dot.booked { background: rgba(255, 255, 255, 0.92); }
+.status-dot.free { background: rgba(255, 255, 255, 0.92); }
 .status-dot.maintenance { background: var(--warn); }
 
 .room-tile-type {
@@ -617,6 +617,12 @@ a {
   border-color: var(--warn-border);
 }
 
+.badge-low-solid {
+  background: #8f1d1d;
+  color: #ffffff;
+  border-color: #701515;
+}
+
 .badge-neutral {
   background: var(--surface-muted);
   color: var(--text-muted);
@@ -814,6 +820,12 @@ tbody tr.clickable:hover {
   background: var(--warn-bg);
   border-color: var(--warn-border);
   color: var(--warn-text);
+}
+
+.alert-low-solid {
+  background: #8f1d1d;
+  border-color: #701515;
+  color: #ffffff;
 }
 
 /* Modal */
