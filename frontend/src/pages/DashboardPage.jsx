@@ -246,13 +246,16 @@ export default function DashboardPage({
         ) : (
           <div className="expiry-grid">
             {nearExpiryItems.map((item) => (
-              <div key={item.Inventory_Id} className="expiry-card expiry-alert">
+              <div
+                key={item.Inventory_Id}
+                className={`expiry-card${item.daysLeft < 0 ? ' expiry-alert' : ''}`}
+              >
                 <div className="row-inline" style={{ justifyContent: 'space-between' }}>
                   <span className="text-muted" style={{ fontSize: 11 }}>
                     {item.Category_Name}
                   </span>
                   <span
-                    className={`badge ${item.daysLeft <= 1 ? 'badge-booked' : 'badge-warn'}`}
+                    className={`badge ${item.daysLeft < 0 ? 'badge-booked' : 'badge-warn'}`}
                   >
                     {item.daysLeft < 0
                       ? 'Expired'

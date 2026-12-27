@@ -315,9 +315,9 @@ export default function InventoryPage({
               filtered.map((item) => {
                 const days = daysUntil(item.Expiry_Date);
                 const isLow = Number(item.Quantity) <= 10;
-                const isExpiring = days !== null && days <= 7;
+                const isExpired = days !== null && days < 0;
                 return (
-                  <tr key={item.Inventory_Id} className={isExpiring ? 'inv-row-expiry' : ''}>
+                  <tr key={item.Inventory_Id} className={isExpired ? 'inv-row-expiry' : ''}>
                     <td className="text-muted">#{item.Inventory_Id}</td>
                     <td className="font-medium">{item.Product_Name}</td>
                     <td>{item.Category_Name}</td>
@@ -330,7 +330,7 @@ export default function InventoryPage({
                     <td className="text-right">{formatMoney(item.Price)}</td>
                     <td className="text-muted">{formatShortDate(item.Entry_Date)}</td>
                     <td>
-                      <span className={isExpiring ? 'badge badge-booked' : 'text-muted'}>
+                      <span className={isExpired ? 'badge badge-booked' : 'text-muted'}>
                         {formatShortDate(item.Expiry_Date)}
                       </span>
                     </td>
