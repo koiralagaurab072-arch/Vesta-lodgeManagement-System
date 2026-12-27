@@ -44,20 +44,20 @@ const ProductTable=require('./Modules/inventory/productTable');
 const inventoryTable=require('./Modules/inventory/inventoryTable')
 const inventoryUseTable=require('./Modules/inventory/inventoryUses')
 //room Management
-GuestTable();
-RoomTable();
-ActiveBookingTable();
-GuestExpensesTable();
-PaymentTable();
-HotelExpenses();
-GuestHistoryTable();
+// GuestTable();
+// RoomTable();
+// ActiveBookingTable();
+// GuestExpensesTable();
+// PaymentTable();
+// HotelExpenses();
+// GuestHistoryTable();
 
 
-//inventory
-categoryTable();
-ProductTable();
-inventoryTable();
-inventoryUseTable();
+// //inventory
+// categoryTable();
+// ProductTable();
+// inventoryTable();
+// inventoryUseTable();
 
 //routers
 const roomRoutes = require('./routes/room.Routes');
