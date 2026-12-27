@@ -25,18 +25,12 @@ const postPayment = async (req, res) => {
 
         const totalPay = previousPaymentAmount + paymentAmt;
 
-
-
         if (paymentAmt > totalExpense || totalPay>totalExpense) {
             return res.status(500).json({ message: 'payment amount can not be more then expensess' })
         }
-
-
-
         const sql = `INSERT INTO GuestPayment (Booking_id, Amount, Paymentmethod) VALUES ?`;
 
         const [payment] = await db.promise().query(sql, [values]);
-
 
         return res.status(200).json({
             message: 'Payments added successfully',

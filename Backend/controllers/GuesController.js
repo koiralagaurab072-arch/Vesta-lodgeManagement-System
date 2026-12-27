@@ -10,7 +10,6 @@ const PostGuestInfo = async (req, res) => {
             });
         }
         if (ContactNo.length < 10) {
-            
             return res.status(422).json({
                 message: "invalid phone number Length of number should be 10",
                 Guest: null

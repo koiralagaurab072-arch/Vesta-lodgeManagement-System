@@ -14,7 +14,8 @@ const CheckoutGuest = async (req, res) => {
 
         const [bookingRecords] = await conn.query(`SELECT * FROM ActiveBooking WHERE Booking_Id = ?`, [Booking_id]);
         if (bookingRecords.length === 0) {
-            throw new Error("Booking not found");
+        
+          return res.status(404).json({message:"no booking found"});
         }
         const booking = bookingRecords[0];
 
@@ -25,6 +26,7 @@ const CheckoutGuest = async (req, res) => {
         const totalPaid = payments.reduce((sum, pay) => sum + Number(pay.Amount)||0, 0);
 
         if(totalPaid<totalExpense){
+            await conn.rollback()
             return res.status(400).json({message:"please pay full amount to checkout"})
         }
 

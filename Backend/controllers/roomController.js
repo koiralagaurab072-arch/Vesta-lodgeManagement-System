@@ -134,6 +134,8 @@ const DeleteRoom = async (req, res) => {
 
             })
         }
+
+        return res.status(200).json({message:"room deleted sucessfully"})
     } catch (err) {
         console.log("internal server error");
         return res.status(500).json({
