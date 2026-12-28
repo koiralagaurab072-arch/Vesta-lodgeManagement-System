@@ -33,32 +33,32 @@ app.use(passport.initialize());
 
 
 
-// const GuestTable = require('./Modules/GuestTable');
-// const RoomTable = require('./Modules/RoomTable');
-// const ActiveBookingTable = require('./Modules/ActiveBookingTable');
-// const GuestExpensesTable = require('./Modules/GuestExpensesTable');
-// const PaymentTable = require('./Modules/PaymentTable');
-// const categoryTable = require('./Modules/inventory/categoryTable');
-// const HotelExpenses = require('./Modules/HotelExpensesTable');
-// const GuestHistoryTable=require('./Modules/GuestHistorytable');
-// const ProductTable=require('./Modules/inventory/productTable');
-// const inventoryTable=require('./Modules/inventory/inventoryTable')
-// const inventoryUseTable=require('./Modules/inventory/inventoryUses')
+const GuestTable = require('./Modules/GuestTable');
+const RoomTable = require('./Modules/RoomTable');
+const ActiveBookingTable = require('./Modules/ActiveBookingTable');
+const GuestExpensesTable = require('./Modules/GuestExpensesTable');
+const PaymentTable = require('./Modules/PaymentTable');
+const categoryTable = require('./Modules/inventory/categoryTable');
+const HotelExpenses = require('./Modules/HotelExpensesTable');
+const GuestHistoryTable=require('./Modules/GuestHistorytable');
+const ProductTable=require('./Modules/inventory/productTable');
+const inventoryTable=require('./Modules/inventory/inventoryTable')
+const inventoryUseTable=require('./Modules/inventory/inventoryUses')
 //room Management
-// GuestTable();
-// RoomTable();
-// ActiveBookingTable();
-// GuestExpensesTable();
-// PaymentTable();
-// HotelExpenses();
-// GuestHistoryTable();
+GuestTable();
+RoomTable();
+ActiveBookingTable();
+GuestExpensesTable();
+PaymentTable();
+HotelExpenses();
+GuestHistoryTable();
 
 
 // // //inventory
-// categoryTable();
-// ProductTable();
-// inventoryTable();
-// inventoryUseTable();
+categoryTable();
+ProductTable();
+inventoryTable();
+inventoryUseTable();
 
 //routers
 const roomRoutes = require('./routes/room.Routes');
