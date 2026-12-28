@@ -28,6 +28,13 @@ app.use((req, res, next) => {
 
 const passport = require('./password');
 const { jwtauth } = require('./jwt_auth');
+console.log('DEBUG exports:', {
+  passwordType: typeof passport,
+  passwordKeys: passport && Object.keys(passport),
+  passwordDefaultKeys: passport && passport.default && Object.keys(passport.default),
+  jwtauthType: typeof jwtauth,
+  guestTableType: typeof require('./Modules/GuestTable'),
+});
 app.use(passport.initialize());
 
 
