@@ -16,7 +16,4 @@ passport.use(new LocalStrategy(async (username, password, done) => {
   }
 }));
 
-module.exports = {
-  initialize: (...args) => passport.initialize(...args),
-  authenticate: (...args) => passport.authenticate(...args),
-};
+module.exports = passport;
