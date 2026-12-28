@@ -1,4 +1,12 @@
+const fs = require('fs');
+const path = require('path');
+const dotenv = require('dotenv');
 const mysql = require('mysql2');
+
+const localEnvPath = path.join(__dirname, '.env.local');
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'production' && fs.existsSync(localEnvPath)) {
+  dotenv.config({ path: localEnvPath, override: true });
+}
 
 const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
