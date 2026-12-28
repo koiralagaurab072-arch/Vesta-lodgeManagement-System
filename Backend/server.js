@@ -26,7 +26,7 @@ app.use((req, res, next) => {
 
 
 
-const passport = require('./passport');
+const passport = require('passport')
 require("./password")
 const { jwtauth } = require('./jwt_auth');
 app.use(passport.initialize());
